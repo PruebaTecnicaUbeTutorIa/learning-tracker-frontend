@@ -4,26 +4,28 @@ Interfaz en español para consultar estudiantes y evaluaciones. Incluye las pág
 
 ## Puesta en marcha
 
-Desde la raíz del monorepositorio:
+Desde la raíz de este repositorio independiente:
 
 1. Ejecuta `npm install`.
-2. Copia `frontend/.env.example` como `frontend/.env` y ajusta `VITE_API_URL` si la API usa otra dirección.
-3. Inicia el backend y ejecuta `npm run dev:frontend`.
+2. Copia `.env.example` como `.env` y ajusta `VITE_API_URL` si la API usa otra dirección.
+3. Inicia el backend desde su propio repositorio y ejecuta `npm run dev`.
 4. Abre la dirección que indique Vite, normalmente `http://localhost:5173`.
 
 La URL predeterminada de la API es `http://localhost:3000/api`. El frontend necesita el backend para cargar datos reales; no utiliza datos simulados en los componentes de producción.
 
 ## Scripts
 
-Ejecuta estos comandos desde la raíz:
+Ejecuta estos comandos desde la raíz de este repositorio:
 
-| Comando                                  | Resultado                                              |
-| ---------------------------------------- | ------------------------------------------------------ |
-| `npm run dev:frontend`                   | Inicia el servidor de desarrollo.                      |
-| `npm run lint --workspace frontend`      | Analiza el código con ESLint.                          |
-| `npm run typecheck --workspace frontend` | Comprueba los proyectos TypeScript.                    |
-| `npm run test --workspace frontend`      | Ejecuta las pruebas con Vitest.                        |
-| `npm run build --workspace frontend`     | Comprueba tipos y genera la compilación de producción. |
+| Comando                | Resultado                                              |
+| ---------------------- | ------------------------------------------------------ |
+| `npm run dev`          | Inicia el servidor de desarrollo.                      |
+| `npm run lint`         | Analiza el código con ESLint.                          |
+| `npm run typecheck`    | Comprueba los proyectos TypeScript.                    |
+| `npm run test`         | Ejecuta las pruebas con Vitest.                        |
+| `npm run build`        | Comprueba tipos y genera la compilación de producción. |
+| `npm run format`       | Formatea el proyecto con Prettier.                     |
+| `npm run format:check` | Comprueba el formato sin modificar archivos.           |
 
 ## Estructura
 
