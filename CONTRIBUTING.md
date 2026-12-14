@@ -4,7 +4,7 @@ Gracias por contribuir a Learning Tracker. El objetivo no es sólo completar una
 
 ## Antes de empezar
 
-1. Lee el [README](README.md) y prepara Node.js, PostgreSQL, variables de entorno, migraciones y seed.
+1. Lee el [README](README.md), prepara Node.js y configura `.env`; prepara el backend desde su repositorio si necesitas datos reales.
 2. Ejecuta la aplicación y comprende el módulo que vas a modificar.
 3. Lee la tarea asignada y delimita qué archivos necesitas. No implementes funcionalidades de otros candidatos.
 4. Actualiza `develop` y crea tu propia rama antes de editar.
@@ -37,14 +37,16 @@ feature/xavier-course-analytics
 
 Trabaja principalmente dentro de tu funcionalidad:
 
-| Tarea                    | Ubicación principal                                                       |
-| ------------------------ | ------------------------------------------------------------------------- |
-| Búsqueda de estudiantes  | `frontend/src/features/students/`                                         |
-| Creación de evaluaciones | `backend/src/modules/assessments/` y `frontend/src/features/assessments/` |
-| Recomendaciones          | Nuevo módulo backend y `frontend/src/features/recommendations/`           |
-| Estadísticas             | Nuevo módulo backend y `frontend/src/features/analytics/`                 |
+| Tarea                    | Ubicación principal             |
+| ------------------------ | ------------------------------- |
+| Búsqueda de estudiantes  | `src/features/students/`        |
+| Creación de evaluaciones | `src/features/assessments/`     |
+| Recomendaciones          | `src/features/recommendations/` |
+| Estadísticas             | `src/features/analytics/`       |
 
-Reutiliza los mecanismos existentes: cliente Prisma, respuestas y errores HTTP, validación Zod, cliente Fetch, hook de consultas, componentes de estado y estilos. El registro de rutas es el único punto compartido que debería necesitar una línea adicional para un módulo nuevo.
+Los endpoints y reglas de negocio correspondientes se desarrollan en el repositorio independiente `learning-tracker-backend`.
+
+Reutiliza los mecanismos existentes: cliente Fetch, hook de consultas, componentes de estado y estilos. El registro de rutas es el único punto compartido que debería necesitar una línea adicional para un módulo nuevo.
 
 No crees capas, utilidades genéricas o abstracciones para un único caso simple. No dejes archivos vacíos, pseudocódigo de otra funcionalidad ni código comentado sin propósito.
 
@@ -137,7 +139,7 @@ npm run test
 npm run build
 ```
 
-Puedes usar `npm run test:frontend` y `npm run test:backend` para aislar un problema, pero el PR debe incluir el resultado de las cuatro comprobaciones completas. También puedes ejecutar `npm run format` y revisar el formato con `npm run format:check`.
+El PR debe incluir el resultado de las cuatro comprobaciones completas. También puedes ejecutar `npm run format` y revisar el formato con `npm run format:check`.
 
 Escribe pruebas para el comportamiento observable de tu cambio y para los casos límite que la regla menciona. No elimines pruebas existentes para obtener un resultado verde. Si una comprobación no puede ejecutarse, informa el motivo exacto; nunca declares éxito sin evidencia.
 

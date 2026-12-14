@@ -18,11 +18,10 @@ Nombre de trabajo: `feature/nombre-candidato-funcionalidad`. Ejemplos: `feature/
 
 1. Clona el repositorio o crea un fork autorizado.
 2. Ejecuta `npm install`.
-3. Copia y configura los archivos de entorno.
-4. Crea las bases PostgreSQL locales.
-5. Ejecuta `npm run db:generate`, `npm run db:migrate` y `npm run db:seed`.
-6. Ejecuta `npm run dev` y comprueba la aplicación.
-7. Actualiza `develop` antes de crear tu rama.
+3. Copia `.env.example` como `.env` y configura la URL de la API.
+4. Prepara el backend desde `learning-tracker-backend` si necesitas datos reales.
+5. Ejecuta `npm run dev` y comprueba la aplicación.
+6. Actualiza `develop` antes de crear tu rama.
 
 La instalación detallada está en el [README](../README.md).
 
@@ -50,7 +49,7 @@ Confirma la rama con `git branch --show-current`. No cambies archivos antes de v
 ```bash
 git status
 git diff
-git add frontend/src/features/students/
+git add src/features/students/
 git commit -m "feat(frontend): add student search"
 ```
 
@@ -65,7 +64,7 @@ npm run test
 npm run build
 ```
 
-No ocultes errores ni informes una ejecución que no realizaste. Prepara `learning_tracker_test` antes de las pruebas backend.
+No ocultes errores ni informes una ejecución que no realizaste. Las pruebas usan jsdom; prepara el backend por separado sólo si necesitas una comprobación manual con datos reales.
 
 ### Integrar cambios recientes de develop
 

@@ -3,7 +3,6 @@ dist/
 coverage/
 .vite/
 *.tsbuildinfo
-backend/src/generated/
 
 .env
 .env.*
