@@ -17,6 +17,13 @@ export interface Topic {
 
 export type AssessmentType = 'DIAGNOSTIC' | 'PRACTICE' | 'REINFORCEMENT';
 
+export interface CreateAssessmentPayload {
+  studentId: string;
+  topicId: string;
+  score: number;
+  type: AssessmentType;
+}
+
 export interface Assessment {
   id: string;
   studentId: string;

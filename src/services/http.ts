@@ -8,6 +8,19 @@ interface ApiErrorBody {
   };
 }
 
+export class ApiHttpError extends Error {
+  readonly status: number;
+  readonly code?: string;
+
+  constructor(status: number, code?: string) {
+    const errorCode = code ? ` ${code}` : '';
+    super(`La solicitud falló (${status}${errorCode}).`);
+    this.name = 'ApiHttpError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -28,14 +41,11 @@ function isAbortError(error: unknown): boolean {
   return error instanceof Error && error.name === 'AbortError';
 }
 
-export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
 
   try {
-    response = await fetch(`${API_URL}${path}`, {
-      headers: { Accept: 'application/json' },
-      signal,
-    });
+    response = await fetch(`${API_URL}${path}`, init);
   } catch (error: unknown) {
     if (isAbortError(error)) {
       throw error;
@@ -49,8 +59,8 @@ export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   const body: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const errorCode = isApiErrorBody(body) ? ` ${body.error.code}` : '';
-    throw new Error(`La solicitud falló (${response.status}${errorCode}).`);
+    const errorCode = isApiErrorBody(body) ? body.error.code : undefined;
+    throw new ApiHttpError(response.status, errorCode);
   }
 
   if (!hasData<T>(body)) {
@@ -58,4 +68,27 @@ export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   }
 
   return body.data;
+}
+
+export function get<T>(path: string, signal?: AbortSignal): Promise<T> {
+  return request<T>(path, {
+    headers: { Accept: 'application/json' },
+    signal,
+  });
+}
+
+export function post<TResponse, TBody = unknown>(
+  path: string,
+  body: TBody,
+  signal?: AbortSignal,
+): Promise<TResponse> {
+  return request<TResponse>(path, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+    signal,
+  });
 }

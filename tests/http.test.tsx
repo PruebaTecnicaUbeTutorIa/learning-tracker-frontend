@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { get } from '../src/services/http';
+import { ApiHttpError, get, post } from '../src/services/http';
 
 describe('HTTP service', () => {
   afterEach(() => {
@@ -22,6 +22,38 @@ describe('HTTP service', () => {
     );
   });
 
+  it('sends a JSON body on POST and returns the data envelope', async () => {
+    const payload = {
+      studentId: '10000000-0000-4000-8000-000000000001',
+      topicId: '20000000-0000-4000-8000-000000000001',
+      score: 90,
+      type: 'PRACTICE',
+    };
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ data: { id: 'assessment-1', ...payload } }), {
+        status: 201,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(post('/assessments', payload)).resolves.toEqual({
+      id: 'assessment-1',
+      ...payload,
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:3000/api/assessments',
+      expect.objectContaining({
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      }),
+    );
+  });
+
   it('throws a useful Spanish error for an API error envelope', async () => {
     vi.stubGlobal(
       'fetch',
@@ -33,7 +65,9 @@ describe('HTTP service', () => {
       ),
     );
 
-    await expect(get('/students')).rejects.toThrow('La solicitud falló (500 INTERNAL_ERROR).');
+    const request = get('/students');
+    await expect(request).rejects.toThrow('La solicitud falló (500 INTERNAL_ERROR).');
+    await expect(request).rejects.toBeInstanceOf(ApiHttpError);
   });
 
   it('throws a useful Spanish error for a network failure', async () => {
