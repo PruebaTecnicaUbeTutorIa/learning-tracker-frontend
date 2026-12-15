@@ -170,7 +170,87 @@ describe('AssessmentsPage', () => {
     expect(
       screen.getByText('La calificación debe ser un número entero entre 0 y 100.'),
     ).toBeInTheDocument();
+
+    await user.clear(scoreInput);
+    await user.type(scoreInput, '85.5');
+    await user.click(screen.getByRole('button', { name: 'Guardar evaluación' }));
+    expect(
+      screen.getByText('La calificación debe ser un número entero entre 0 y 100.'),
+    ).toBeInTheDocument();
     expect(mockedCreateAssessment).not.toHaveBeenCalled();
+  });
+
+  it('accepts boundary score 0 on submit and closes on cancel', async () => {
+    const user = userEvent.setup();
+    const zeroAssessment: Assessment = {
+      ...baseAssessment,
+      id: '30000000-0000-4000-8000-000000000098',
+      score: 0,
+      type: 'REINFORCEMENT',
+    };
+    mockedGetAssessments
+      .mockResolvedValueOnce([baseAssessment])
+      .mockResolvedValueOnce([zeroAssessment, baseAssessment]);
+    mockedGetStudents.mockResolvedValue([sampleStudent]);
+    mockedGetTopics.mockResolvedValue([sampleTopic]);
+    mockedCreateAssessment.mockResolvedValue(zeroAssessment);
+
+    render(<AssessmentsPage />);
+    await screen.findByRole('cell', { name: '80' });
+
+    await user.click(screen.getByRole('button', { name: 'Registrar evaluación' }));
+    await screen.findByLabelText('Estudiante');
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('heading', { name: 'Registrar evaluación' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Registrar evaluación' }));
+    await screen.findByLabelText('Estudiante');
+
+    await user.selectOptions(screen.getByLabelText('Estudiante'), sampleStudent.id);
+    await user.selectOptions(screen.getByLabelText('Tema'), sampleTopic.id);
+    await user.selectOptions(screen.getByLabelText('Tipo de evaluación'), 'REINFORCEMENT');
+    await user.type(screen.getByLabelText('Calificación (0 a 100)'), '0');
+    await user.click(screen.getByRole('button', { name: 'Guardar evaluación' }));
+
+    expect(mockedCreateAssessment).toHaveBeenCalledWith(
+      {
+        studentId: sampleStudent.id,
+        topicId: sampleTopic.id,
+        type: 'REINFORCEMENT',
+        score: 0,
+      },
+      expect.any(AbortSignal),
+    );
+    expect(await screen.findByRole('cell', { name: '0' })).toBeInTheDocument();
+  });
+
+  it('aborts an in-flight submission when unmounted', async () => {
+    const user = userEvent.setup();
+    let capturedSignal: AbortSignal | undefined;
+    mockedGetAssessments.mockResolvedValue([baseAssessment]);
+    mockedGetStudents.mockResolvedValue([sampleStudent]);
+    mockedGetTopics.mockResolvedValue([sampleTopic]);
+    mockedCreateAssessment.mockImplementation((_payload, signal) => {
+      capturedSignal = signal;
+      return new Promise<Assessment>(() => undefined);
+    });
+
+    const { unmount } = render(<AssessmentsPage />);
+    await screen.findByRole('cell', { name: '80' });
+
+    await user.click(screen.getByRole('button', { name: 'Registrar evaluación' }));
+    await screen.findByLabelText('Estudiante');
+
+    await user.selectOptions(screen.getByLabelText('Estudiante'), sampleStudent.id);
+    await user.selectOptions(screen.getByLabelText('Tema'), sampleTopic.id);
+    await user.selectOptions(screen.getByLabelText('Tipo de evaluación'), 'PRACTICE');
+    await user.type(screen.getByLabelText('Calificación (0 a 100)'), '70');
+    await user.click(screen.getByRole('button', { name: 'Guardar evaluación' }));
+
+    expect(capturedSignal?.aborted).toBe(false);
+    unmount();
+    expect(capturedSignal?.aborted).toBe(true);
   });
 
   it('creates an assessment, prevents duplicate submit, shows confirmation, and reloads list', async () => {
