@@ -1,17 +1,20 @@
+import { useState } from 'react';
 import { EmptyState } from '../../components/common/EmptyState';
 import { ErrorState } from '../../components/common/ErrorState';
 import { LoadingState } from '../../components/common/LoadingState';
 import { useApi } from '../../hooks/useApi';
 import { getStudents } from '../students/students.service';
+import StudentRecommendations from './StudentRecommendations';
 
 export default function RecommendationsPage() {
   const { data: students, error, isLoading } = useApi(getStudents);
+  const [selectedStudentId, setSelectedStudentId] = useState('');
 
   return (
     <section className="page" aria-labelledby="recommendations-title">
       <div className="page-heading">
         <h1 id="recommendations-title">Recomendaciones</h1>
-        <p>Selecciona un estudiante para identificar su contexto académico.</p>
+        <p>Selecciona un estudiante para ver sus recomendaciones académicas por tema.</p>
       </div>
 
       {isLoading && <LoadingState message="Cargando estudiantes…" />}
@@ -23,7 +26,11 @@ export default function RecommendationsPage() {
         <>
           <div className="field">
             <label htmlFor="student-selector">Estudiante</label>
-            <select id="student-selector" defaultValue="">
+            <select
+              id="student-selector"
+              value={selectedStudentId}
+              onChange={(event) => setSelectedStudentId(event.target.value)}
+            >
               <option value="" disabled>
                 Selecciona un estudiante
               </option>
@@ -34,7 +41,11 @@ export default function RecommendationsPage() {
               ))}
             </select>
           </div>
-          <EmptyState message="Selecciona un estudiante para consultar sus recomendaciones." />
+          {selectedStudentId ? (
+            <StudentRecommendations key={selectedStudentId} studentId={selectedStudentId} />
+          ) : (
+            <EmptyState message="Selecciona un estudiante para consultar sus recomendaciones." />
+          )}
         </>
       )}
     </section>

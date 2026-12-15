@@ -35,3 +35,21 @@ export interface Assessment {
   student: Pick<Student, 'id' | 'firstName' | 'lastName' | 'email'>;
   topic: Pick<Topic, 'id' | 'name' | 'description'>;
 }
+
+export type PerformanceLevel =
+  'NEEDS_REINFORCEMENT' | 'NEEDS_PRACTICE' | 'ADEQUATE_MASTERY' | 'NO_EVIDENCE';
+
+export interface TopicRecommendation {
+  topicId: string;
+  topicName: string;
+  assessmentCount: number;
+  average: number | null;
+  level: PerformanceLevel;
+  levelLabel: string;
+  recommendation: string;
+}
+
+export interface StudentRecommendations {
+  studentId: string;
+  topics: TopicRecommendation[];
+}
