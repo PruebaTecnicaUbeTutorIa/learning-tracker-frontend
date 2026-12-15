@@ -2,6 +2,8 @@
 
 Interfaz en español para consultar estudiantes y evaluaciones. Incluye las páginas base de Recomendaciones y Estadísticas, sin implementar las funcionalidades reservadas para los candidatos.
 
+Para instalar y ejecutar frontend y backend juntos desde cero, seguí la [guía central de inicio local](https://github.com/PruebaTecnicaUbeTutorIa/learning-tracker-docs#learning-tracker--guía-de-inicio-local).
+
 ## Puesta en marcha
 
 Desde la raíz de este repositorio independiente:
