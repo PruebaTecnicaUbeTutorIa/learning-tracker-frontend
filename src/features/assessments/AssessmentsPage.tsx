@@ -1,15 +1,11 @@
+import { useState } from 'react';
 import { EmptyState } from '../../components/common/EmptyState';
 import { ErrorState } from '../../components/common/ErrorState';
 import { LoadingState } from '../../components/common/LoadingState';
 import { useApi } from '../../hooks/useApi';
-import type { AssessmentType } from '../../types/api';
 import { getAssessments } from './assessments.service';
-
-const typeLabels: Record<AssessmentType, string> = {
-  DIAGNOSTIC: 'Diagnóstica',
-  PRACTICE: 'Práctica',
-  REINFORCEMENT: 'Refuerzo',
-};
+import { ASSESSMENT_TYPE_LABELS } from './assessmentTypes';
+import { CreateAssessmentForm } from './CreateAssessmentForm';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
   day: 'numeric',
@@ -18,14 +14,47 @@ const dateFormatter = new Intl.DateTimeFormat('es-ES', {
 });
 
 export default function AssessmentsPage() {
-  const { data: assessments, error, isLoading } = useApi(getAssessments);
+  const { data: assessments, error, isLoading, reload } = useApi(getAssessments);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  function handleToggleForm() {
+    setIsFormOpen((open) => !open);
+    setSuccessMessage(null);
+  }
+
+  function handleCreated() {
+    setIsFormOpen(false);
+    setSuccessMessage('Evaluación registrada correctamente.');
+    reload();
+  }
 
   return (
     <section className="page" aria-labelledby="assessments-title">
-      <div className="page-heading">
-        <h1 id="assessments-title">Evaluaciones</h1>
-        <p>Revisa las calificaciones y los temas evaluados.</p>
+      <div className="page-heading page-heading-row">
+        <div>
+          <h1 id="assessments-title">Evaluaciones</h1>
+          <p>Revisa las calificaciones y los temas evaluados.</p>
+        </div>
+        <button
+          type="button"
+          className="button button-primary"
+          aria-expanded={isFormOpen}
+          onClick={handleToggleForm}
+        >
+          {isFormOpen ? 'Cerrar formulario' : 'Registrar evaluación'}
+        </button>
       </div>
+
+      {successMessage && !error && (
+        <div className="state state-success" role="status">
+          {successMessage}
+        </div>
+      )}
+
+      {isFormOpen && (
+        <CreateAssessmentForm onCancel={() => setIsFormOpen(false)} onCreated={handleCreated} />
+      )}
 
       {isLoading && <LoadingState message="Cargando evaluaciones…" />}
       {error && <ErrorState message={error.message} />}
@@ -53,7 +82,7 @@ export default function AssessmentsPage() {
                   </td>
                   <td>{assessment.topic.name}</td>
                   <td>{assessment.score}</td>
-                  <td>{typeLabels[assessment.type]}</td>
+                  <td>{ASSESSMENT_TYPE_LABELS[assessment.type]}</td>
                   <td>
                     <time dateTime={assessment.createdAt}>
                       {dateFormatter.format(new Date(assessment.createdAt))}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 interface ApiState<T> {
   data: T | null;
@@ -6,9 +6,15 @@ interface ApiState<T> {
   isLoading: boolean;
 }
 
-export function useApi<T>(request: (signal: AbortSignal) => Promise<T>): ApiState<T> {
-  const [state, setState] = useState<ApiState<T> & { request: typeof request }>({
+export function useApi<T>(
+  request: (signal: AbortSignal) => Promise<T>,
+): ApiState<T> & { reload: () => void } {
+  const [reloadToken, setReloadToken] = useState(0);
+  const [state, setState] = useState<
+    ApiState<T> & { request: typeof request; reloadToken: number }
+  >({
     request,
+    reloadToken: 0,
     data: null,
     error: null,
     isLoading: true,
@@ -21,7 +27,7 @@ export function useApi<T>(request: (signal: AbortSignal) => Promise<T>): ApiStat
     request(controller.signal)
       .then((data) => {
         if (isCurrentRequest) {
-          setState({ request, data, error: null, isLoading: false });
+          setState({ request, reloadToken, data, error: null, isLoading: false });
         }
       })
       .catch((error: unknown) => {
@@ -31,6 +37,7 @@ export function useApi<T>(request: (signal: AbortSignal) => Promise<T>): ApiStat
 
         setState({
           request,
+          reloadToken,
           data: null,
           error: error instanceof Error ? error : new Error('Ocurrió un error inesperado.'),
           isLoading: false,
@@ -41,11 +48,15 @@ export function useApi<T>(request: (signal: AbortSignal) => Promise<T>): ApiStat
       isCurrentRequest = false;
       controller.abort();
     };
-  }, [request]);
+  }, [request, reloadToken]);
 
-  if (state.request !== request) {
-    return { data: null, error: null, isLoading: true };
+  const reload = useCallback(() => {
+    setReloadToken((count) => count + 1);
+  }, []);
+
+  if (state.request !== request || state.reloadToken !== reloadToken) {
+    return { data: null, error: null, isLoading: true, reload };
   }
 
-  return { data: state.data, error: state.error, isLoading: state.isLoading };
+  return { data: state.data, error: state.error, isLoading: state.isLoading, reload };
 }
