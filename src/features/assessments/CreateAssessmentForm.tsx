@@ -44,9 +44,11 @@ function validateAssessmentForm(values: FormValues): FieldErrors {
   const trimmedScore = values.score.trim();
   if (!trimmedScore) {
     errors.score = 'Ingresa una calificación entre 0 y 100.';
+  } else if (!/^-?\d+$/.test(trimmedScore)) {
+    errors.score = 'La calificación debe ser un número entero entre 0 y 100.';
   } else {
     const numericScore = Number(trimmedScore);
-    if (!Number.isInteger(numericScore) || numericScore < 0 || numericScore > 100) {
+    if (!Number.isSafeInteger(numericScore) || numericScore < 0 || numericScore > 100) {
       errors.score = 'La calificación debe ser un número entero entre 0 y 100.';
     }
   }
@@ -83,6 +85,10 @@ export function CreateAssessmentForm({ onCancel, onCreated }: CreateAssessmentFo
 
   const submittingRef = useRef(false);
   const submitControllerRef = useRef<AbortController | null>(null);
+  const studentSelectRef = useRef<HTMLSelectElement | null>(null);
+  const topicSelectRef = useRef<HTMLSelectElement | null>(null);
+  const typeSelectRef = useRef<HTMLSelectElement | null>(null);
+  const scoreInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -121,6 +127,15 @@ export function CreateAssessmentForm({ onCancel, onCreated }: CreateAssessmentFo
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       setSubmitError(null);
+      if (errors.studentId) {
+        studentSelectRef.current?.focus();
+      } else if (errors.topicId) {
+        topicSelectRef.current?.focus();
+      } else if (errors.type) {
+        typeSelectRef.current?.focus();
+      } else if (errors.score) {
+        scoreInputRef.current?.focus();
+      }
       return;
     }
 
@@ -152,8 +167,10 @@ export function CreateAssessmentForm({ onCancel, onCreated }: CreateAssessmentFo
       if (submitControllerRef.current === controller) {
         submitControllerRef.current = null;
       }
-      submittingRef.current = false;
-      setIsSubmitting(false);
+      if (!controller.signal.aborted) {
+        submittingRef.current = false;
+        setIsSubmitting(false);
+      }
     }
   }
 
@@ -161,7 +178,12 @@ export function CreateAssessmentForm({ onCancel, onCreated }: CreateAssessmentFo
     <section className="panel" aria-labelledby="create-assessment-title">
       <div className="panel-header">
         <h2 id="create-assessment-title">Registrar evaluación</h2>
-        <button type="button" className="button button-secondary" onClick={onCancel}>
+        <button
+          type="button"
+          className="button button-secondary"
+          onClick={onCancel}
+          disabled={isSubmitting}
+        >
           Cancelar
         </button>
       </div>
@@ -193,6 +215,7 @@ export function CreateAssessmentForm({ onCancel, onCreated }: CreateAssessmentFo
               <div className="field">
                 <label htmlFor="assessment-student">Estudiante</label>
                 <select
+                  ref={studentSelectRef}
                   id="assessment-student"
                   value={values.studentId}
                   onChange={(event) => updateField('studentId', event.target.value)}
@@ -208,7 +231,7 @@ export function CreateAssessmentForm({ onCancel, onCreated }: CreateAssessmentFo
                   ))}
                 </select>
                 {fieldErrors.studentId && (
-                  <p id="assessment-student-error" className="field-error" role="alert">
+                  <p id="assessment-student-error" className="field-error">
                     {fieldErrors.studentId}
                   </p>
                 )}
@@ -217,6 +240,7 @@ export function CreateAssessmentForm({ onCancel, onCreated }: CreateAssessmentFo
               <div className="field">
                 <label htmlFor="assessment-topic">Tema</label>
                 <select
+                  ref={topicSelectRef}
                   id="assessment-topic"
                   value={values.topicId}
                   onChange={(event) => updateField('topicId', event.target.value)}
@@ -232,7 +256,7 @@ export function CreateAssessmentForm({ onCancel, onCreated }: CreateAssessmentFo
                   ))}
                 </select>
                 {fieldErrors.topicId && (
-                  <p id="assessment-topic-error" className="field-error" role="alert">
+                  <p id="assessment-topic-error" className="field-error">
                     {fieldErrors.topicId}
                   </p>
                 )}
@@ -241,6 +265,7 @@ export function CreateAssessmentForm({ onCancel, onCreated }: CreateAssessmentFo
               <div className="field">
                 <label htmlFor="assessment-type">Tipo de evaluación</label>
                 <select
+                  ref={typeSelectRef}
                   id="assessment-type"
                   value={values.type}
                   onChange={(event) =>
@@ -258,7 +283,7 @@ export function CreateAssessmentForm({ onCancel, onCreated }: CreateAssessmentFo
                   ))}
                 </select>
                 {fieldErrors.type && (
-                  <p id="assessment-type-error" className="field-error" role="alert">
+                  <p id="assessment-type-error" className="field-error">
                     {fieldErrors.type}
                   </p>
                 )}
@@ -267,6 +292,7 @@ export function CreateAssessmentForm({ onCancel, onCreated }: CreateAssessmentFo
               <div className="field">
                 <label htmlFor="assessment-score">Calificación (0 a 100)</label>
                 <input
+                  ref={scoreInputRef}
                   id="assessment-score"
                   type="number"
                   min={0}
@@ -280,7 +306,7 @@ export function CreateAssessmentForm({ onCancel, onCreated }: CreateAssessmentFo
                   disabled={isSubmitting}
                 />
                 {fieldErrors.score && (
-                  <p id="assessment-score-error" className="field-error" role="alert">
+                  <p id="assessment-score-error" className="field-error">
                     {fieldErrors.score}
                   </p>
                 )}

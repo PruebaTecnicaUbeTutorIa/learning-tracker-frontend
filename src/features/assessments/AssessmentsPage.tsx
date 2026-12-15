@@ -46,7 +46,7 @@ export default function AssessmentsPage() {
         </button>
       </div>
 
-      {successMessage && (
+      {successMessage && !error && (
         <div className="state state-success" role="status">
           {successMessage}
         </div>
