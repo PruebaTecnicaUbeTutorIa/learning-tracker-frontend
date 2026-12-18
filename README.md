@@ -1,6 +1,6 @@
 # Frontend de Learning Tracker
 
-Interfaz en español para consultar estudiantes y evaluaciones. Incluye las páginas base de Recomendaciones y Estadísticas, sin implementar las funcionalidades reservadas para los candidatos.
+Interfaz en español para consultar estudiantes y evaluaciones. Incluye la búsqueda de estudiantes integrada con la API y las páginas base de Recomendaciones y Estadísticas.
 
 Para instalar y ejecutar frontend y backend juntos desde cero, seguí la [guía central de inicio local](https://github.com/PruebaTecnicaUbeTutorIa/learning-tracker-docs#learning-tracker--guía-de-inicio-local).
 
@@ -47,11 +47,14 @@ Las rutas existentes se registran en `src/routes/appRoutes.tsx`; cada módulo ma
 
 ## Estados de las páginas
 
-- **Estudiantes y Evaluaciones:** muestran carga, errores de solicitud, ausencia de datos o una tabla con la respuesta de la API.
+- **Estudiantes:** muestra carga, errores de solicitud, ausencia de datos o una tabla con la respuesta de la API. Incluye un campo de búsqueda accesible que consulta al backend con un retraso breve, cancela solicitudes anteriores, muestra la cantidad de estudiantes encontrados y un mensaje cuando no hay coincidencias; al limpiar el campo se recupera el listado completo.
+- **Evaluaciones:** muestran carga, errores de solicitud, ausencia de datos o una tabla con la respuesta de la API.
 - **Recomendaciones:** carga estudiantes para el selector y muestra los mismos estados de solicitud. Después de cargar, presenta únicamente el selector y un estado vacío.
 - **Estadísticas:** presenta una página base con un estado vacío.
 - Las peticiones se cancelan al desmontar una página y se ignoran respuestas que ya no corresponden a la solicitud vigente.
 
-## Funcionalidad reservada
+## Búsqueda de estudiantes
 
-No se incluyen búsqueda ni filtrado de estudiantes, creación de evaluaciones, motor de recomendaciones ni cálculos o visualizaciones estadísticas. Tampoco hay pseudocódigo ni pruebas de esas soluciones. Las páginas y rutas base permiten desarrollar cada asignación de forma independiente.
+La búsqueda se implementa en `src/features/students/` y consume `GET /api/students?search=termino`; el filtrado se delega al backend y no se realiza localmente. El campo se actualiza con un retraso breve y las solicitudes anteriores se cancelan al cambiar el término.
+
+El resto de las funcionalidades reservadas para los candidatos no forma parte de esta tarea. Las páginas y rutas base permiten desarrollar cada asignación de forma independiente.

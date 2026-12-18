@@ -18,7 +18,7 @@ learning-tracker-frontend/
 │   ├── components/common/     # Carga, error y estado vacío
 │   ├── components/layout/     # Navegación lateral y Outlet
 │   ├── features/
-│   │   ├── students/          # Listado; búsqueda reservada
+│   │   ├── students/          # Listado y búsqueda con debounce
 │   │   ├── assessments/       # Listado; creación reservada
 │   │   ├── recommendations/   # Selector y estado vacío
 │   │   └── analytics/         # Página base
@@ -34,7 +34,7 @@ learning-tracker-frontend/
 
 ## Contrato con backend
 
-`src/services/http.ts` usa `VITE_API_URL`, con valor local predeterminado `http://localhost:3000/api`. Espera `{ "data": ... }` en respuestas exitosas y `{ "error": { "code", "message" } }` en errores. Los tipos de `src/types/api.ts` reflejan el contrato público de la API.
+`src/services/http.ts` usa `VITE_API_URL`, con valor local predeterminado `http://localhost:3000/api`. Espera `{ "data": ... }` en respuestas exitosas y `{ "error": { "code", "message" } }` en errores. Los tipos de `src/types/api.ts` reflejan el contrato público de la API. La búsqueda de estudiantes consume `GET /api/students?search=termino` y delega el filtrado al backend.
 
 Los cambios incompatibles de endpoints, campos o códigos deben coordinarse con el equipo backend. El frontend no accede a PostgreSQL ni contiene credenciales de base de datos.
 

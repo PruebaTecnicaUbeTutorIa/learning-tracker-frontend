@@ -219,6 +219,11 @@ th {
   font-size: 0.875rem;
 }
 
+.results-count {
+  margin: 0 0 1rem;
+  color: #526078;
+}
+
 .page-heading-row {
   display: flex;
   flex-wrap: wrap;
