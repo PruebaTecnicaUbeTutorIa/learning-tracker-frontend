@@ -4,10 +4,14 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { getAnalyticsSummary } from '../src/features/analytics/analytics.service';
-import type { AnalyticsSummary } from '../src/types/api';
+import type { AnalyticsSummary, Topic } from '../src/types/api';
+import { getTopics } from '../src/features/topics/topics.service';
 
 vi.mock('../src/features/analytics/analytics.service', () => ({
   getAnalyticsSummary: vi.fn(),
+}));
+vi.mock('../src/features/topics/topics.service', () => ({
+  getTopics: vi.fn(),
 }));
 
 function renderApp(initialPath = '/') {
@@ -46,6 +50,7 @@ describe('App', () => {
 
   it('navigates to the analytics base page', async () => {
     vi.mocked(getAnalyticsSummary).mockReturnValue(new Promise<AnalyticsSummary>(() => undefined));
+    vi.mocked(getTopics).mockReturnValue(new Promise<Topic[]>(() => undefined));
     const user = userEvent.setup();
     renderApp();
 

@@ -1,9 +1,12 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useApi } from '../../hooks/useApi';
 import { EmptyState } from '../../components/common/EmptyState';
 import { ErrorState } from '../../components/common/ErrorState';
 import { LoadingState } from '../../components/common/LoadingState';
 import { getAnalyticsSummary } from './analytics.service';
+import { getTopics } from '../topics/topics.service';
+import { ASSESSMENT_TYPE_OPTIONS } from '../assessments/assessmentTypes';
+import type { AssessmentType, AnalyticsFilters } from '../../types/api';
 
 const averageFormatter = new Intl.NumberFormat('es', { maximumFractionDigits: 2 });
 
@@ -16,7 +19,15 @@ function formatAverage(value: number | null): string {
 }
 
 export default function AnalyticsPage() {
-  const request = useCallback((signal: AbortSignal) => getAnalyticsSummary({}, signal), []);
+  const [filters, setFilters] = useState<AnalyticsFilters>({});
+
+  const { data: topics, error: topicsError, isLoading: topicsLoading } = useApi(getTopics);
+
+  const request = useCallback(
+    (signal: AbortSignal) => getAnalyticsSummary(filters, signal),
+    [filters],
+  );
+
   const { data, error, isLoading } = useApi(request);
 
   return (
@@ -24,6 +35,54 @@ export default function AnalyticsPage() {
       <div className="page-heading">
         <h1 id="analytics-title">Estadísticas</h1>
         <p>Consulta el resumen de evaluaciones y el rendimiento de los estudiantes por tema.</p>
+      </div>
+
+      <div className="form-grid">
+        <div className="field">
+          <label htmlFor="analytics-type-filter">Tipo de evaluación</label>
+          <select
+            id="analytics-type-filter"
+            value={filters.type ?? ''}
+            onChange={(event) =>
+              setFilters((current) => ({
+                ...current,
+                type:
+                  event.target.value === '' ? undefined : (event.target.value as AssessmentType),
+              }))
+            }
+          >
+            <option value="">Todos</option>
+            {ASSESSMENT_TYPE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
+          <label htmlFor="analytics-topic-filter">Tema</label>
+          <select
+            id="analytics-topic-filter"
+            value={filters.topicId ?? ''}
+            disabled={topicsLoading}
+            onChange={(event) =>
+              setFilters((current) => ({
+                ...current,
+                topicId: event.target.value === '' ? undefined : event.target.value,
+              }))
+            }
+          >
+            <option value="">Todos</option>
+            {topics?.map((topic) => (
+              <option key={topic.id} value={topic.id}>
+                {topic.name}
+              </option>
+            ))}
+          </select>
+
+          {topicsError && <ErrorState message={topicsError.message} />}
+        </div>
       </div>
 
       {isLoading && <LoadingState message="Cargando estadísticas…" />}
@@ -78,6 +137,7 @@ export default function AnalyticsPage() {
               </dd>
             </div>
           </dl>
+
           <div className="table-wrapper">
             <table>
               <caption>Promedio por tema</caption>
