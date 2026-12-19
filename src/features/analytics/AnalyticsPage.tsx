@@ -37,7 +37,7 @@ export default function AnalyticsPage() {
         <p>Consulta el resumen de evaluaciones y el rendimiento de los estudiantes por tema.</p>
       </div>
 
-      <div className="form-grid">
+      <div className="form-grid panel">
         <div className="field">
           <label htmlFor="analytics-type-filter">Tipo de evaluación</label>
           <select
@@ -128,7 +128,7 @@ export default function AnalyticsPage() {
 
             <div>
               <dt>Tema con menor promedio</dt>
-              <dd>
+              <dd className="analytics-indicator-text">
                 {data.lowestAverageTopic === null
                   ? 'Sin evaluaciones'
                   : `${data.lowestAverageTopic.name} — ${formatAverage(
