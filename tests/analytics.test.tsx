@@ -1,14 +1,23 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import AnalyticsPage from '../src/features/analytics/AnalyticsPage';
+import { getAnalyticsSummary } from '../src/features/analytics/analytics.service';
+import type { AnalyticsSummary } from '../src/types/api';
+
+vi.mock('../src/features/analytics/analytics.service', () => ({
+  getAnalyticsSummary: vi.fn(),
+}));
+
+const mockedGetSummary = vi.mocked(getAnalyticsSummary);
 
 describe('AnalyticsPage', () => {
-  it('renders only the base page', () => {
+  it('renders the heading and the loading state', () => {
+    mockedGetSummary.mockReturnValue(new Promise<AnalyticsSummary>(() => undefined));
+
     render(<AnalyticsPage />);
 
     expect(screen.getByRole('heading', { name: 'Estadísticas', level: 1 })).toBeInTheDocument();
-    expect(
-      screen.getByText('Las estadísticas estarán disponibles próximamente.'),
-    ).toBeInTheDocument();
+
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando');
   });
 });
