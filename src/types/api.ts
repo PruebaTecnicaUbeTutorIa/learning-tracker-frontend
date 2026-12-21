@@ -53,3 +53,31 @@ export interface StudentRecommendations {
   studentId: string;
   topics: TopicRecommendation[];
 }
+
+export interface TopicAnalytics {
+  id: string;
+  name: string;
+  assessmentCount: number;
+  averageScore: number | null;
+}
+
+export interface AnalyticsFilters {
+  type?: AssessmentType;
+  topicId?: string;
+}
+
+export interface AnalyticsSummary {
+  filters: {
+    type: AssessmentType | null;
+    topicId: string | null;
+  };
+  lowScoreThreshold: number;
+  totalStudents: number;
+  totalTopics: number;
+  totalAssessments: number;
+  averageScore: number | null;
+  assessmentsBelowThreshold: number;
+  topicsBelowThreshold: number;
+  lowestAverageTopic: TopicAnalytics | null;
+  topics: TopicAnalytics[];
+}

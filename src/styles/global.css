@@ -345,3 +345,34 @@ th {
     padding: 2rem 1.25rem;
   }
 }
+
+.analytics-indicators {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+
+.analytics-indicators > div {
+  padding: 1.4rem;
+  border: 1px solid #dce2ed;
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.analytics-indicators dt {
+  margin-bottom: 0.5rem;
+  color: #526078;
+  font-size: 0.9rem;
+}
+
+.analytics-indicators dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.analytics-indicators .analytics-indicator-text {
+  font-size: 1.1rem;
+}
